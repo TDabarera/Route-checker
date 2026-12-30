@@ -3,59 +3,57 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import model.Stop;
+import model.Road;
 
 public class CsvLoader {
-    public static int printCsvHeaderAndCount (Path csvFilePath) throws IOException {
-        try (BufferedReader br = Files.newBufferedReader(csvFilePath)) {
-            String headerLine = br.readLine();
-            if (headerLine != null) {
-                System.out.println("CSV Header: " + headerLine + " for file: " + csvFilePath.getFileName());
-            } else {
-                System.out.println("CSV file is empty.");
-            }
+    public static List<Stop> loadStops (Path filePath) throws IOException {
+        List<Stop> stops = new ArrayList<>();
 
-            long lineCount = br.lines().count();
-            System.out.println("Number of data lines: " + lineCount);
-            return (int) lineCount;
-        }
-    }
-
-    //----------Pass CSV file path to this method to load the CSV data into memory for further processing------------//
-    public static String[][] loadCsvToMemory (Path csvFilePath, int rowCount) throws IOException {
-        
-        String[][] rows = new String[rowCount][];
-
-        try (BufferedReader br = Files.newBufferedReader(csvFilePath)) {
-           String headerLine = br.readLine(); 
+        try (BufferedReader br = Files.newBufferedReader(filePath)) {
+           String headerLine = br.readLine(); // Read the header line
            if (headerLine == null) {
-            return new String[0][0]; // Return an empty array if the file is empty
-           } else {
-
-            int i = 0;
-            String line;
-
-            while ( i < rowCount && (line = br.readLine()) != null) {
-                if (line.isBlank()) {
-                    continue; // Skip blank lines
-                }
-
-                String[] cols = line.split(",", -1);
-                for (int c = 0; c < cols.length; c++) {
-                    cols[c] = cols[c].trim(); // Trim whitespace from each column
-                }
-                rows [i] = cols;
-                i++;
-            }
-
-            //----------Trim the rows array if fewer lines were read than expected from rowCount----------------//
-            if (i < rowCount) {
-            String[][] trimmed = new String[i][];
-            System.arraycopy(rows, 0, trimmed, 0, i);
-            return trimmed;
+               return stops; // Return empty list if file is empty
            }
 
-        }
-        return rows;
+           String line;
+              while ((line = br.readLine()) != null) {
+                String[] values = line.split(","); // Assuming CSV is comma-separated
+                     int stopId = Integer.parseInt(values[0].trim());
+                     String stopName = values[1].trim();
+                     String district = values[2].trim();
+                     
+                     stops.add(new Stop(stopId, stopName, district));
+                }
+              }
+        return stops;
     }
+
+     public static List<Road> loadRoads (Path filePath) throws IOException {
+        List<Road> roads = new ArrayList<>();
+
+        try (BufferedReader br = Files.newBufferedReader(filePath)) {
+           String headerLine = br.readLine(); // Read the header line
+           if (headerLine == null) {
+               return roads; // Return empty list if file is empty
+           }
+
+           String line;
+              while ((line = br.readLine()) != null) {
+                String[] values = line.split(","); 
+                     int roadId = Integer.parseInt(values[0].trim());
+                     int stopA = Integer.parseInt(values[1].trim());
+                     int stopB = Integer.parseInt(values[2].trim());
+                     int routeNo = Integer.parseInt(values[3].trim());
+                     double timeMin = Double.parseDouble(values[4].trim());
+                     double fareRs = Double.parseDouble(values[5].trim());
+                     
+                     roads.add(new Road(roadId, stopA, stopB, routeNo, timeMin, fareRs));
+                }
+              }
+        return roads;
+        
     }
 }
