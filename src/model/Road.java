@@ -40,4 +40,9 @@ public class Road {
     public double getFareRs() {
         return fareRs;
     }
+
+    @Override
+    public String toString() {
+    return "Road{roadId=" + roadId + ", stopA=" + stopA + ", stopB=" + stopB + ", routeNo=" + routeNo + ", timeMin=" + timeMin + ", fareRs=" + fareRs + "}";
+}
 }
