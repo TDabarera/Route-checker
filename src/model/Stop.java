@@ -22,4 +22,9 @@ public class Stop {
     public String getDistrict() {
         return district;
     }
+
+    @Override
+    public String toString() {
+    return "Stop{id=" + stopId + ", name='" + stopName + "', district='" + district + "'}";
+}
 }
