@@ -24,7 +24,7 @@ public boolean isRoadCongested(int roadId) {
     return roadId % ((r % 4) + 3) == 0;
 }
 
-public int getCongestionDelay(int roadId, int timeMin) {
+public double getCongestionDelay(int roadId, int timeMin) {
     if (isRoadCongested(roadId)) {
        timeMin += (r % 5 + 1) * 5;
     }
