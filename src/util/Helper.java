@@ -84,6 +84,46 @@ public class Helper {
                 out.append("\n");
             }
         }
+
+        out.append("\nClosed roads:\n");
+        if (roads == null) {
+            out.append("  No roads data provided.\n");
+        } else {
+            boolean foundClosedRoad = false;
+            for (int i = 0; i < roads.size(); i++) {
+                Road road = roads.get(i);
+                if (rules.isRoadClosed(road.getRoadId())) {
+                    foundClosedRoad = true;
+                    out.append("  ").append(road).append("\n");
+                }
+            }
+            if (!foundClosedRoad) {
+                out.append("  No closed roads.\n");
+            }
+        }
+
+        out.append("\nCongested roads:\n");
+        if (roads == null) {
+            out.append("  No roads data provided.\n");
+        } else {
+            boolean foundCongestedRoad = false;
+            for (int i = 0; i < roads.size(); i++) {
+                Road road = roads.get(i);
+                if (rules.isRoadCongested(road.getRoadId())) {
+                    foundCongestedRoad = true;
+                    double adjustedTime = rules.getCongestionDelay(road.getRoadId(), road.getTimeMin());
+                    out.append("  ").append(road)
+                            .append(" (time ")
+                            .append(road.getTimeMin())
+                            .append(" -> ")
+                            .append(adjustedTime)
+                            .append(" minutes)\n");
+                }
+            }
+            if (!foundCongestedRoad) {
+                out.append("  No congested roads.\n");
+            }
+        }
         return out.toString();
     }
     
