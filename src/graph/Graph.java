@@ -22,13 +22,14 @@ public class Graph {
             adj.add(new ArrayList<>());
         }
     }
+    
 
    public void addUndirectedRoad(int fromId, int toId, int roadId, double weight) {
 
-    // Direction 1: Stop 1 -> Stop 17
+    // Direction 1
     adj.get(fromId).add(new Edge(toId, roadId, weight));
 
-    // Direction 2: Stop 17 -> Stop 1
+    // Direction 2
     adj.get(toId).add(new Edge(fromId, roadId, weight));
     }
 
