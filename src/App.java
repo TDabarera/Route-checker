@@ -31,31 +31,50 @@ public class App {
         graph.buildFromRoads(roads, rules);
 
         Scanner input = new Scanner(System.in);
-        System.out.print("Enter destination stop name: ");
-        String destinationName = input.nextLine().trim();
-        Integer destinationStop = stopIds.get(destinationName);
-        if (destinationStop == null) {
-            System.out.println("Stop name was not found.");
-            return;
-        }
+        while (true) {
+            System.out.print("Enter destination stop name (or type exit to quit): ");
+            System.out.flush();
+            if (!input.hasNextLine()) {
+                System.err.println("No input is available. Run the program in a terminal that accepts input.");
+                return;
+            }
+            String destinationName = input.nextLine().trim();
+            if (destinationName.equalsIgnoreCase("exit")) {
+                break;
+            }
+            Integer destinationStop = stopIds.get(destinationName);
+            if (destinationStop == null) {
+                System.out.println("Stop name was not found. Try again.");
+                continue;
+            }
 
-        String choice;
-        do {
-            System.out.println("Choose cost: 1 for travel time, 2 for fare");
-            choice = input.nextLine().trim();
-        } while (!choice.equals("1") && !choice.equals("2"));
+            String choice;
+            while (true) {
+                System.out.print("Choose cost: 1 for travel time, 2 for fare: ");
+                System.out.flush();
+                if (!input.hasNextLine()) {
+                    System.err.println("No input is available. Run the program in a terminal that accepts input.");
+                    return;
+                }
+                choice = input.nextLine().trim();
+                if (choice.equals("1") || choice.equals("2")) {
+                    break;
+                }
+                System.out.println("Enter 1 or 2.");
+            }
 
-        int costType = choice.equals("1") ? Dijkstra.TRAVEL_TIME : Dijkstra.FARE;
-        int homeStop = rules.getHomeStop();
-        Dijkstra.Result result = new Dijkstra().findRoutes(graph, homeStop, costType);
-        result.printRouteTo(destinationStop);
+            int costType = choice.equals("1") ? Dijkstra.TRAVEL_TIME : Dijkstra.FARE;
+            int homeStop = rules.getHomeStop();
+            Dijkstra.Result result = new Dijkstra().findRoutes(graph, homeStop, costType);
+            result.printRouteTo(destinationStop);
 
-        System.out.println("\nReachable stops sorted by cost:");
-        int[] sortedStops = StopSorter.sortReachableStops(result);
-        for (int i = 0; i < sortedStops.length; i++) {
-            int stopId = sortedStops[i];
-            System.out.println(graph.getStopName(stopId) + " ("
-                    + result.getCostTo(stopId) + ")");
+            System.out.println("\nReachable stops sorted by cost:");
+            int[] sortedStops = StopSorter.sortReachableStops(result);
+            for (int i = 0; i < sortedStops.length; i++) {
+                int stopId = sortedStops[i];
+                System.out.println(graph.getStopName(stopId) + " ("
+                        + result.getCostTo(stopId) + ")");
+            }
         }
     }
 }
