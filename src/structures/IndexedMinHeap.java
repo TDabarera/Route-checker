@@ -1,19 +1,22 @@
 package structures;
 
-import java.util.Arrays;
-
 public class IndexedMinHeap {
-
-    private final int[] heap;  // heap[slot] = stop id
-    private final int[] dist;  // dist[stop] = priority (cost so far)
-    private final int[] pos;   // pos[stop] = slot in heap, or -1
+    private final int[] heap;
+    private final double[] priority;
+    private final int[] position;
     private int size;
 
     public IndexedMinHeap(int maxStops) {
+        if (maxStops < 0) {
+            throw new IllegalArgumentException("Number of stops cannot be negative");
+        }
+
         heap = new int[maxStops];
-        dist = new int[maxStops];
-        pos = new int[maxStops];
-        Arrays.fill(pos, -1);
+        priority = new double[maxStops + 1];
+        position = new int[maxStops + 1];
+        for (int stopId = 0; stopId <= maxStops; stopId++) {
+            position[stopId] = -1;
+        }
         size = 0;
     }
 
@@ -21,76 +24,102 @@ public class IndexedMinHeap {
         return size == 0;
     }
 
-    public boolean contains(int stop) {
-        return pos[stop] != -1;
+    public boolean contains(int stopId) {
+        return stopId >= 1 && stopId < position.length && position[stopId] != -1;
     }
 
-    public void insert(int stop, int priority) {
-        dist[stop] = priority;
-        heap[size] = stop;
-        pos[stop] = size;
+    public void insert(int stopId, double newPriority) {
+        checkStopId(stopId);
+        if (size >= heap.length) {
+            throw new IllegalStateException("Heap is full");
+        }
+        if (contains(stopId)) {
+            throw new IllegalArgumentException("Stop is already in the heap");
+        }
+
+        priority[stopId] = newPriority;
+        heap[size] = stopId;
+        position[stopId] = size;
         size++;
         siftUp(size - 1);
     }
 
     public int extractMin() {
-        int top = heap[0];
+        if (isEmpty()) {
+            throw new IllegalStateException("Cannot extract from an empty heap");
+        }
+
+        int smallestStop = heap[0];
         size--;
         if (size > 0) {
-            swap(0, size);      // move last item to the top
+            swap(0, size);
         }
-        pos[top] = -1;          // top is no longer in the heap
+        position[smallestStop] = -1;
         if (size > 0) {
             siftDown(0);
         }
-        return top;
+        return smallestStop;
     }
 
-    public void decreaseKey(int stop, int newPriority) {
-        if (!contains(stop) || newPriority >= dist[stop]) {
+    public void decreaseKey(int stopId, double newPriority) {
+        checkStopId(stopId);
+        if (!contains(stopId)) {
+            throw new IllegalArgumentException("Stop is not in the heap");
+        }
+        if (newPriority > priority[stopId]) {
+            throw new IllegalArgumentException("New priority must not be larger");
+        }
+        if (newPriority == priority[stopId]) {
             return;
         }
-        dist[stop] = newPriority;
-        siftUp(pos[stop]);
+
+        priority[stopId] = newPriority;
+        siftUp(position[stopId]);
     }
 
-    private void siftUp(int i) {
-        while (i > 0) {
-            int parent = (i - 1) / 2;
-            if (dist[heap[i]] >= dist[heap[parent]]) {
+    private void siftUp(int index) {
+        while (index > 0) {
+            int parent = (index - 1) / 2;
+            if (priority[heap[index]] >= priority[heap[parent]]) {
                 break;
             }
-            swap(i, parent);
-            i = parent;
+            swap(index, parent);
+            index = parent;
         }
     }
 
-    private void siftDown(int i) {
+    private void siftDown(int index) {
         while (true) {
-            int left = 2 * i + 1;
-            int right = 2 * i + 2;
-            int smallest = i;
+            int left = 2 * index + 1;
+            int right = 2 * index + 2;
+            int smallest = index;
 
-            if (left < size && dist[heap[left]] < dist[heap[smallest]]) {
+            if (left < size && priority[heap[left]] < priority[heap[smallest]]) {
                 smallest = left;
             }
-            if (right < size && dist[heap[right]] < dist[heap[smallest]]) {
+            if (right < size && priority[heap[right]] < priority[heap[smallest]]) {
                 smallest = right;
             }
-            if (smallest == i) {
+            if (smallest == index) {
                 break;
             }
-            swap(i, smallest);
-            i = smallest;
+            swap(index, smallest);
+            index = smallest;
         }
     }
 
-    private void swap(int i, int j) {
-        int stopI = heap[i];
-        int stopJ = heap[j];
-        heap[i] = stopJ;
-        heap[j] = stopI;
-        pos[stopJ] = i;
-        pos[stopI] = j;
+    private void swap(int first, int second) {
+        int firstStop = heap[first];
+        int secondStop = heap[second];
+        heap[first] = secondStop;
+        heap[second] = firstStop;
+        position[firstStop] = second;
+        position[secondStop] = first;
+    }
+
+    private void checkStopId(int stopId) {
+        if (stopId < 1 || stopId >= position.length) {
+            throw new IllegalArgumentException("Stop id is outside the heap range");
+        }
     }
 }

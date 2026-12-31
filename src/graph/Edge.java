@@ -1,14 +1,20 @@
 package graph;
 
 public class Edge {
-    private int toStopId;
-    private int roadId;
-    private double weight;
+    private final int toStopId;
+    private final int roadId;
+    private final int busNumber;
+    private final double travelTime;
+    private final double fare;
+    private final boolean closed;
 
-    public Edge(int toStopId, int roadId, double weight) {
+    public Edge(int toStopId, int roadId, int busNumber, double travelTime, double fare, boolean closed) {
         this.toStopId = toStopId;
         this.roadId = roadId;
-        this.weight = weight;
+        this.busNumber = busNumber;
+        this.travelTime = travelTime;
+        this.fare = fare;
+        this.closed = closed;
     }
 
     public int getToStopId() {
@@ -19,12 +25,29 @@ public class Edge {
         return roadId;
     }
 
-    public double getWeight() {
-        return weight;
+    public int getBusNumber() {
+        return busNumber;
     }
 
-    @Override
-    public String toString() {
-        return "Edge{to=" + toStopId + ", roadId=" + roadId + ", weight=" + weight + "}";
+    public double getTravelTime() {
+        return travelTime;
+    }
+
+    public double getFare() {
+        return fare;
+    }
+
+    public boolean isClosed() {
+        return closed;
+    }
+
+    public double getCost(int costType) {
+        if (costType == 1) {
+            return travelTime;
+        }
+        if (costType == 2) {
+            return fare;
+        }
+        throw new IllegalArgumentException("Cost type must be travel time or fare");
     }
 }

@@ -62,14 +62,26 @@ public class Helper {
         } else {
             for (int i = 0; i < roads.size(); i++) {
                 Road road = roads.get(i);
+                boolean closed = rules.isRoadClosed(road.getRoadId());
+                boolean congested = rules.isRoadCongested(road.getRoadId());
 
-                String marker = "";
-                if (rules.isRoadClosed(road.getRoadId())) {
-                    marker = " (Closed)";
-                } else if (rules.isRoadCongested(road.getRoadId())) {
-                    marker = " (Congested)";
+                out.append("  ").append(road);
+                if (closed) {
+                    out.append(" (Closed");
                 }
-                out.append("  ").append(road).append(marker).append("\n");
+                if (congested) {
+                    double adjustedTime = rules.getCongestionDelay(road.getRoadId(), road.getTimeMin());
+                    out.append(closed ? ", " : " (")
+                            .append("Congested: time ")
+                            .append(road.getTimeMin())
+                            .append(" -> ")
+                            .append(adjustedTime)
+                            .append(" minutes");
+                }
+                if (closed || congested) {
+                    out.append(")");
+                }
+                out.append("\n");
             }
         }
         return out.toString();
